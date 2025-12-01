@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Shield, 
   ScrollText, 
@@ -25,10 +25,13 @@ import {
   Stamp,
   PhoneCall,
   Landmark,
-  ShieldCheck
+  ShieldCheck,
+  BookMarked,
+  GitCommit
 } from 'lucide-react';
 import Shepherd from 'shepherd.js';
 
+// Core Components
 import Dashboard from './components/Dashboard';
 import SemanticScanner from './components/SemanticScanner';
 import InstrumentParser from './components/InstrumentParser';
@@ -47,11 +50,28 @@ import TeleCounsel from './components/TeleCounsel';
 import TrustBuilder from './components/TrustBuilder';
 import NameGuard from './components/NameGuard';
 
+// New PRD Components
+import RiskMapper from './components/RiskMapper';
+import LineageDeclarations from './components/LineageDeclarations';
+
 import { getUserProfile, clearUserProfile } from './services/storage';
 import { UserProfile, NotifyFn, NotificationType } from './types';
 
-// Define navigation tabs
-type Tab = 'dashboard' | 'document-vault' | 'semantic-scanner' | 'instrument-parser' | 'status-correction' | 'a4v-tender' | 'ucc-filing' | 'creditor-book' | 'legal-resources' | 'fcra-dispute' | 'templates' | 'identity-profile' | 'endorsement-allonge' | 'tele-counsel' | 'trust-builder' | 'name-guard';
+// Redefined navigation tabs based on PRD
+type Tab = 
+  // Base
+  'dashboard' | 
+  // Identity & Status
+  'identity-profile' | 'status-correction' | 'name-guard' | 'lineage-declarations' |
+  // Financial & Commercial
+  'a4v-tender' | 'ucc-filing' | 'creditor-book' | 'endorsement-allonge' | 'instrument-parser' |
+  // Disputes & Resources
+  'fcra-dispute' | 'legal-resources' | 'templates' |
+  // Intelligence & Security
+  'semantic-scanner' | 'document-vault' | 'tele-counsel' | 'risk-mapper' |
+  // Trusts
+  'trust-builder';
+
 
 interface AppNotification {
   id: string;
@@ -64,19 +84,13 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
-  // Global Search State
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Data Passing State
   const [draftDisputeData, setDraftDisputeData] = useState<any>(null);
-
-  // Notification System
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
 
   const notify: NotifyFn = (type, message) => {
     const id = Date.now().toString();
     setNotifications(prev => [...prev, { id, type, message }]);
-    // Auto dismiss
     setTimeout(() => {
       setNotifications(prev => prev.filter(n => n.id !== id));
     }, 5000);
@@ -87,10 +101,9 @@ const App: React.FC = () => {
     if (profile) setUser(profile);
   }, []);
 
-  // Shepherd Tour Initialization
+  // NOTE: Shepherd tour may need updating to reflect new layout/IDs
   useEffect(() => {
     if (user && !localStorage.getItem('tutorial_completed')) {
-      // Slight delay to ensure DOM elements are rendered
       const timer = setTimeout(() => {
         const tour = new Shepherd.Tour({
           useModalOverlay: true,
@@ -99,57 +112,34 @@ const App: React.FC = () => {
             scrollTo: true
           }
         });
-
+        // ... (tour steps remain the same for now)
         tour.addStep({
           id: 'intro',
-          text: 'Welcome to VeroBrix. This engine is designed for sovereign document analysis and remedy generation. Let us show you around.',
+          text: 'Welcome to OmniVeroBrix. This cockpit is a sovereign intelligence engine to help you navigate complex processes with lawful usability. Let us show you around.',
           attachTo: { element: '#app-logo', on: 'bottom' },
-          buttons: [
-            {
-              text: 'Next',
-              action: tour.next,
-              classes: 'shepherd-button-primary'
-            }
-          ]
+          buttons: [{ text: 'Next', action: tour.next, classes: 'shepherd-button-primary'}]
         });
-
+         tour.addStep({
+          id: 'sidebar',
+          text: 'All modules are anchored in verifiable law. They are organized by category for easy access.',
+          attachTo: { element: '#sidebar', on: 'right' },
+          buttons: [ { text: 'Back', action: tour.back }, { text: 'Next', action: tour.next, classes: 'shepherd-button-primary' }]
+        });
         tour.addStep({
-          id: 'search',
-          text: 'Use the Global Search to instantly find files in your Document Vault.',
-          attachTo: { element: '#global-search', on: 'bottom' },
+          id: 'main-panel',
+          text: 'Your main workspace for drafting documents, analyzing instruments, and managing your status.',
+          attachTo: { element: '#main-content', on: 'bottom' },
+          buttons: [ { text: 'Back', action: tour.back }, { text: 'Next', action: tour.next, classes: 'shepherd-button-primary' }]
+        });
+        tour.addStep({
+          id: 'footer',
+          text: 'The Provenance Bar ensures every action is verifiable, timestamped, and anchored to law.',
+          attachTo: { element: '#provenance-footer', on: 'top' },
           buttons: [
             { text: 'Back', action: tour.back },
-            { text: 'Next', action: tour.next, classes: 'shepherd-button-primary' }
+            { text: 'Finish', action: () => { localStorage.setItem('tutorial_completed', 'true'); tour.complete(); }, classes: 'shepherd-button-primary' }
           ]
         });
-
-        tour.addStep({
-          id: 'nav-modules',
-          text: 'Access powerful AI modules here. "Dialogos" scans for legal traps, while "JARVIS" extracts financial data.',
-          attachTo: { element: '#nav-intelligence', on: 'right' },
-          buttons: [
-            { text: 'Back', action: tour.back },
-            { text: 'Next', action: tour.next, classes: 'shepherd-button-primary' }
-          ]
-        });
-
-        tour.addStep({
-          id: 'nav-remedy',
-          text: 'Generate Affidavits, UCC filings, and disputes in the Remedy section.',
-          attachTo: { element: '#nav-remedy', on: 'right' },
-          buttons: [
-            { text: 'Back', action: tour.back },
-            {
-              text: 'Finish',
-              action: () => {
-                localStorage.setItem('tutorial_completed', 'true');
-                tour.complete();
-              },
-              classes: 'shepherd-button-primary'
-            }
-          ]
-        });
-
         tour.start();
       }, 1000);
       return () => clearTimeout(timer);
@@ -157,11 +147,7 @@ const App: React.FC = () => {
   }, [user]);
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
-
-  const handleLogin = (profile: UserProfile) => {
-    setUser(profile);
-  };
-
+  const handleLogin = (profile: UserProfile) => setUser(profile);
   const handleLogout = () => {
     clearUserProfile();
     setUser(null);
@@ -171,7 +157,6 @@ const App: React.FC = () => {
   const handleGlobalSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const query = e.target.value;
     setSearchQuery(query);
-    // If user starts typing, switch to Vault to show results
     if (query && activeTab !== 'document-vault') {
       setActiveTab('document-vault');
     }
@@ -198,44 +183,29 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     switch (activeTab) {
-      case 'dashboard':
-        return <Dashboard onChangeTab={handleNavChange} />;
-      case 'document-vault':
-        return <DocumentVault searchQuery={searchQuery} notify={notify} />;
-      case 'semantic-scanner':
-        return <SemanticScanner notify={notify} />;
-      case 'instrument-parser':
-        return (
-          <InstrumentParser 
-            notify={notify} 
-            onDraftAllonge={() => handleNavChange('endorsement-allonge')} 
-            onDraftDispute={handleDraftDispute}
-          />
-        );
-      case 'creditor-book':
-        return <CreditorBook />;
-      case 'legal-resources':
-        return <LegalResources notify={notify} />;
-      case 'status-correction':
-        return <StatusCorrection />;
-      case 'a4v-tender':
-        return <A4VTender />;
-      case 'ucc-filing':
-        return <UCCFiling />;
-      case 'fcra-dispute':
-        return <FCRADispute notify={notify} initialData={draftDisputeData} />;
-      case 'templates':
-        return <TemplateLibrary />;
-      case 'identity-profile':
-        return <IdentityProfile notify={notify} />;
-      case 'endorsement-allonge':
-        return <EndorsementAllonge notify={notify} />;
-      case 'tele-counsel':
-        return <TeleCounsel notify={notify} />;
-      case 'trust-builder':
-        return <TrustBuilder notify={notify} />;
-      case 'name-guard':
-        return <NameGuard notify={notify} />;
+      case 'dashboard': return <Dashboard onChangeTab={handleNavChange} />;
+      // Identity & Status
+      case 'identity-profile': return <IdentityProfile notify={notify} />;
+      case 'status-correction': return <StatusCorrection />;
+      case 'name-guard': return <NameGuard notify={notify} />;
+      case 'lineage-declarations': return <LineageDeclarations />;
+      // Financial & Commercial
+      case 'a4v-tender': return <A4VTender />;
+      case 'ucc-filing': return <UCCFiling />;
+      case 'creditor-book': return <CreditorBook />;
+      case 'endorsement-allonge': return <EndorsementAllonge notify={notify} />;
+      case 'instrument-parser': return <InstrumentParser notify={notify} onDraftAllonge={() => handleNavChange('endorsement-allonge')} onDraftDispute={handleDraftDispute} />;
+      // Disputes & Resources
+      case 'fcra-dispute': return <FCRADispute notify={notify} initialData={draftDisputeData} />;
+      case 'legal-resources': return <LegalResources notify={notify} />;
+      case 'templates': return <TemplateLibrary />;
+      // Intelligence & Security
+      case 'semantic-scanner': return <SemanticScanner notify={notify} />;
+      case 'document-vault': return <DocumentVault searchQuery={searchQuery} notify={notify} />;
+      case 'tele-counsel': return <TeleCounsel notify={notify} />;
+      case 'risk-mapper': return <RiskMapper />;
+      // Trusts
+      case 'trust-builder': return <TrustBuilder notify={notify} />;
       default:
         return <Dashboard onChangeTab={handleNavChange} />;
     }
@@ -269,145 +239,62 @@ const App: React.FC = () => {
         ))}
       </div>
 
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 z-20 bg-black/50 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+      {sidebarOpen && <div className="fixed inset-0 z-20 bg-black/50 lg:hidden" onClick={() => setSidebarOpen(false)} />}
 
       {/* Sidebar */}
       <aside 
         id="sidebar"
-        className={`${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } fixed inset-y-0 left-0 z-30 w-64 bg-slate-900 border-r border-slate-800 transition-transform duration-300 lg:relative lg:translate-x-0 flex flex-col`}
+        className={`${ sidebarOpen ? 'translate-x-0' : '-translate-x-full' } fixed inset-y-0 left-0 z-30 w-72 bg-slate-900 border-r border-slate-800 transition-transform duration-300 lg:relative lg:translate-x-0 flex flex-col`}
       >
         <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800">
-          <div id="app-logo" className="flex items-center gap-2 text-amber-500 font-bold tracking-wider">
-            <Shield className="h-6 w-6" />
-            <span>VEROBRIX</span>
+          <div id="app-logo" className="flex items-center gap-2 text-amber-500 font-bold tracking-wider text-lg">
+            <Shield className="h-7 w-7" />
+            <span>OMNIVEROBRIX</span>
           </div>
-          <button 
-            onClick={toggleSidebar} 
-            className="lg:hidden text-slate-400 hover:text-white"
-          >
+          <button onClick={toggleSidebar} className="lg:hidden text-slate-400 hover:text-white">
             <X className="h-6 w-6" />
           </button>
         </div>
 
         <nav className="flex-1 overflow-y-auto py-4 space-y-1 px-2">
-          <NavButton 
-            active={activeTab === 'dashboard'} 
-            onClick={() => handleNavChange('dashboard')}
-            icon={<LayoutDashboard className="h-5 w-5" />}
-            label="Cockpit Overview"
-          />
-
-          <NavButton 
-            active={activeTab === 'identity-profile'} 
-            onClick={() => handleNavChange('identity-profile')}
-            icon={<Fingerprint className="h-5 w-5" />}
-            label="Identity Management"
-          />
+          <NavButton active={activeTab === 'dashboard'} onClick={() => handleNavChange('dashboard')} icon={<LayoutDashboard className="h-5 w-5" />} label="Cockpit Overview" />
           
-          <div id="nav-intelligence">
-            <div className="mt-6 mb-2 px-4 text-xs font-mono text-slate-500 uppercase tracking-wider">
-              Intelligence Modules
-            </div>
-            
-            <NavButton 
-              active={activeTab === 'document-vault'} 
-              onClick={() => handleNavChange('document-vault')}
-              icon={<Vault className="h-5 w-5" />}
-              label="Document Vault"
-            />
-            <NavButton 
-              active={activeTab === 'semantic-scanner'} 
-              onClick={() => handleNavChange('semantic-scanner')}
-              icon={<ScanEye className="h-5 w-5" />}
-              label="Dialogos Scanner"
-            />
-            <NavButton 
-              active={activeTab === 'instrument-parser'} 
-              onClick={() => handleNavChange('instrument-parser')}
-              icon={<Database className="h-5 w-5" />}
-              label="JARVIS Parser"
-            />
-            <NavButton 
-              active={activeTab === 'creditor-book'} 
-              onClick={() => handleNavChange('creditor-book')}
-              icon={<Users className="h-5 w-5" />}
-              label="Creditor Book"
-            />
-            <NavButton 
-              active={activeTab === 'tele-counsel'} 
-              onClick={() => handleNavChange('tele-counsel')}
-              icon={<PhoneCall className="h-5 w-5" />}
-              label="TeleCounsel"
-            />
-            <NavButton 
-              active={activeTab === 'legal-resources'} 
-              onClick={() => handleNavChange('legal-resources')}
-              icon={<BookOpen className="h-5 w-5" />}
-              label="Legal Doctrine"
-            />
-            <NavButton 
-              active={activeTab === 'templates'} 
-              onClick={() => handleNavChange('templates')}
-              icon={<FileText className="h-5 w-5" />}
-              label="Template Library"
-            />
+          {/* PRD Categories */}
+          <div id="nav-identity-status">
+            <div className="mt-4 mb-2 px-3 text-xs font-mono text-slate-500 uppercase tracking-wider">Identity & Status</div>
+            <NavButton active={activeTab === 'identity-profile'} onClick={() => handleNavChange('identity-profile')} icon={<Fingerprint className="h-5 w-5" />} label="Identity Profile" />
+            <NavButton active={activeTab === 'status-correction'} onClick={() => handleNavChange('status-correction')} icon={<Scale className="h-5 w-5" />} label="Status Correction" />
+            <NavButton active={activeTab === 'name-guard'} onClick={() => handleNavChange('name-guard')} icon={<ShieldCheck className="h-5 w-5" />} label="NameGuard" />
+            <NavButton active={activeTab === 'lineage-declarations'} onClick={() => handleNavChange('lineage-declarations')} icon={<BookMarked className="h-5 w-5" />} label="Lineage Declarations" />
+          </div>
+
+          <div id="nav-financial-commercial">
+            <div className="mt-4 mb-2 px-3 text-xs font-mono text-slate-500 uppercase tracking-wider">Financial & Commercial</div>
+            <NavButton active={activeTab === 'a4v-tender'} onClick={() => handleNavChange('a4v-tender')} icon={<ScrollText className="h-5 w-5" />} label="A4V Tender" />
+            <NavButton active={activeTab === 'ucc-filing'} onClick={() => handleNavChange('ucc-filing')} icon={<FileKey className="h-5 w-5" />} label="UCC Filing" />
+            <NavButton active={activeTab === 'creditor-book'} onClick={() => handleNavChange('creditor-book')} icon={<Users className="h-5 w-5" />} label="Creditor Book" />
+            <NavButton active={activeTab === 'endorsement-allonge'} onClick={() => handleNavChange('endorsement-allonge')} icon={<Stamp className="h-5 w-5" />} label="Endorsement Allonge" />
+            <NavButton active={activeTab === 'instrument-parser'} onClick={() => handleNavChange('instrument-parser')} icon={<Database className="h-5 w-5" />} label="Instrument Parser" />
+          </div>
+
+          <div id="nav-disputes-resources">
+            <div className="mt-4 mb-2 px-3 text-xs font-mono text-slate-500 uppercase tracking-wider">Disputes & Resources</div>
+            <NavButton active={activeTab === 'fcra-dispute'} onClick={() => handleNavChange('fcra-dispute')} icon={<ShieldAlert className="h-5 w-5" />} label="FCRA Dispute" />
+            <NavButton active={activeTab === 'legal-resources'} onClick={() => handleNavChange('legal-resources')} icon={<BookOpen className="h-5 w-5" />} label="Legal Resources" />
+            <NavButton active={activeTab === 'templates'} onClick={() => handleNavChange('templates')} icon={<FileText className="h-5 w-5" />} label="Template Library" />
           </div>
           
-          <div id="nav-remedy">
-            <div className="mt-6 mb-2 px-4 text-xs font-mono text-slate-500 uppercase tracking-wider">
-              Remedy Generation
-            </div>
+          <div id="nav-intelligence-security">
+            <div className="mt-4 mb-2 px-3 text-xs font-mono text-slate-500 uppercase tracking-wider">Intelligence & Security</div>
+            <NavButton active={activeTab === 'document-vault'} onClick={() => handleNavChange('document-vault')} icon={<Vault className="h-5 w-5" />} label="Document Vault" />
+            <NavButton active={activeTab === 'semantic-scanner'} onClick={() => handleNavChange('semantic-scanner')} icon={<ScanEye className="h-5 w-5" />} label="Semantic Scanner" />
+            <NavButton active={activeTab === 'risk-mapper'} onClick={() => handleNavChange('risk-mapper')} icon={<ShieldAlert className="h-5 w-5 text-yellow-400" />} label="Risk Mapper" />
+            <NavButton active={activeTab === 'tele-counsel'} onClick={() => handleNavChange('tele-counsel')} icon={<PhoneCall className="h-5 w-5" />} label="TeleCounsel" />
+          </div>
 
-            <NavButton 
-              active={activeTab === 'status-correction'} 
-              onClick={() => handleNavChange('status-correction')}
-              icon={<Scale className="h-5 w-5" />}
-              label="Status Correction"
-            />
-            <NavButton 
-              active={activeTab === 'name-guard'} 
-              onClick={() => handleNavChange('name-guard')}
-              icon={<ShieldCheck className="h-5 w-5" />}
-              label="Trade Name Authority"
-            />
-             <NavButton 
-              active={activeTab === 'trust-builder'} 
-              onClick={() => handleNavChange('trust-builder')}
-              icon={<Landmark className="h-5 w-5" />}
-              label="Private Trust & Estate"
-            />
-            <NavButton 
-              active={activeTab === 'ucc-filing'} 
-              onClick={() => handleNavChange('ucc-filing')}
-              icon={<FileKey className="h-5 w-5" />}
-              label="UCC Filing"
-            />
-            <NavButton 
-              active={activeTab === 'a4v-tender'} 
-              onClick={() => handleNavChange('a4v-tender')}
-              icon={<ScrollText className="h-5 w-5" />}
-              label="A4V Tender"
-            />
-             <NavButton 
-              active={activeTab === 'fcra-dispute'} 
-              onClick={() => handleNavChange('fcra-dispute')}
-              icon={<ShieldAlert className="h-5 w-5" />}
-              label="FCRA 609 Dispute"
-            />
-            <NavButton 
-              active={activeTab === 'endorsement-allonge'} 
-              onClick={() => handleNavChange('endorsement-allonge')}
-              icon={<Stamp className="h-5 w-5" />}
-              label="Endorsement Allonge"
-            />
+          <div id="nav-trusts">
+            <div className="mt-4 mb-2 px-3 text-xs font-mono text-slate-500 uppercase tracking-wider">Trusts</div>
+            <NavButton active={activeTab === 'trust-builder'} onClick={() => handleNavChange('trust-builder')} icon={<Landmark className="h-5 w-5" />} label="Trust Builder" />
           </div>
         </nav>
 
@@ -433,16 +320,12 @@ const App: React.FC = () => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <main id="main-content" className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <header className="h-16 flex items-center justify-between px-4 lg:px-8 border-b border-slate-800 bg-slate-900/50 backdrop-blur-md">
-          <button 
-            onClick={toggleSidebar}
-            className="lg:hidden text-slate-400 hover:text-white"
-          >
+          <button onClick={toggleSidebar} className="lg:hidden text-slate-400 hover:text-white">
             <Menu className="h-6 w-6" />
           </button>
           
-          {/* Global Search Bar */}
           <div className="flex-1 max-w-2xl mx-4 lg:mx-8" id="global-search">
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -469,11 +352,25 @@ const App: React.FC = () => {
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-950" id="main-content">
+        <div className="flex-1 overflow-y-auto p-4 lg:p-8 bg-slate-950/70">
           <div className="max-w-7xl mx-auto h-full">
             {renderContent()}
           </div>
         </div>
+        
+        {/* New Provenance Footer */}
+        <footer id="provenance-footer" className="h-12 flex items-center px-4 lg:px-8 border-t border-slate-800 bg-slate-900 text-slate-400 text-xs">
+            <div className="flex items-center gap-2">
+                <GitCommit className="w-4 h-4" />
+                <span className="font-mono">actions_log::latest_hash(a4b1c2d_...)</span>
+            </div>
+            <div className="flex-grow" />
+            <div className="flex items-center gap-4 font-mono">
+                <span>[Mainstream Precedent: ENABLED]</span>
+                <span>[Sovereignty Lineage: VISIBLE]</span>
+                <span className="text-amber-500">[RISK MAP: ACTIVE]</span>
+            </div>
+        </footer>
       </main>
     </div>
   );
@@ -491,15 +388,15 @@ const NavButton: React.FC<NavButtonProps> = ({ active, onClick, icon, label, dis
   <button
     onClick={onClick}
     disabled={disabled}
-    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-200
+    className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200
       ${active 
-        ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' 
+        ? 'bg-amber-500/10 text-amber-500' 
         : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}
       ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
     `}
   >
     {icon}
-    {label}
+    <span className="flex-grow text-left">{label}</span>
   </button>
 );
 

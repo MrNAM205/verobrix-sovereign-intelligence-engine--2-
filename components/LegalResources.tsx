@@ -101,6 +101,17 @@ const STATUTE_DB: Statute[] = [
       sovereignView: 'The foundation of the "remedy." Since the government took the gold, they must discharge the debts of the people (Limited Liability). Creating "money of account" rather than payment of substance.'
     }
   },
+    {
+    id: 'const-14-amend',
+    title: '14th Amendment, Section 1 - Citizenship, Due Process, and Equal Protection',
+    citation: 'U.S. Constitution, 14th Amendment, § 1',
+    fullText: `All persons born or naturalized in the United States, and subject to the jurisdiction thereof, are citizens of the United States and of the State wherein they reside. No State shall make or enforce any law which shall abridge the privileges or immunities of citizens of the United States; nor shall any State deprive any person of life, liberty, or property, without due process of law; nor deny to any person within its jurisdiction the equal protection of the laws.`,
+    riskAnalysis: {
+      frictionLevel: 'High',
+      mainstreamView: 'Establishes birthright citizenship and ensures that state governments must adhere to due process and equal protection laws for all persons.',
+      sovereignView: 'Creates a secondary "federal citizen" (a "person" subject to jurisdiction) as opposed to a "state Citizen" or "American National" (the sovereign). Claiming to be a "14th amendment citizen" is seen as consenting to federal jurisdiction and waiving sovereign status.'
+    }
+  },
   {
     id: 'const-art-1-10',
     title: 'Powers Prohibited to the States',
@@ -149,9 +160,9 @@ const LegalResources: React.FC<LegalResourcesProps> = ({ notify }) => {
     <div className="space-y-6 h-full flex flex-col">
        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-white mb-2">Sovereign Doctrine Library</h2>
+            <h2 className="text-2xl font-bold text-white mb-2">Lawful Usability Library</h2>
             <p className="text-slate-400">
-              Curated intelligence on Commercial Law, Statutory Construction, and Sovereign Status.
+              Embedded legal corpus for anchoring actions in verifiable law.
             </p>
           </div>
           <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-800">

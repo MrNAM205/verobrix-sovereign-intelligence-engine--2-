@@ -105,8 +105,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onChangeTab }) => {
 
       {/* Charts Area */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-xl bg-slate-900 border border-slate-800 h-[300px] flex flex-col">
-          <h3 className="text-sm font-semibold text-slate-300 mb-4 shrink-0">Process Velocity</h3>
+        <div className="p-6 rounded-xl bg-slate-900 border border-slate-800 h-72 flex flex-col">
+          <h3 className="text-sm font-semibold text-slate-300 mb-4">Process Velocity</h3>
           <div className="flex-1 min-h-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={activityData}>

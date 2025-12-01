@@ -74,6 +74,8 @@ export interface UserProfile {
 export interface IdentityProfile {
   legalName: string;
   livingName: string;
+  autograph?: string;
+  status?: 'US Citizen' | 'American National' | 'Sovereign' | 'Other';
   dateOfBirth: string;
   mailingAddress: string;
   email: string;
@@ -182,6 +184,14 @@ export interface PromissoryNoteData {
   currency: string;
   maturityDate: string;
   jurisdiction: string;
+}
+
+export interface UCCFilingData {
+  id: string;
+  debtorName: string;
+  securedParty: string;
+  filingDate: string;
+  generatedDoc: string;
 }
 
 export type NotificationType = 'success' | 'error' | 'info';

@@ -2,9 +2,12 @@
 import { GoogleGenAI, Type, GenerateContentConfig } from "@google/genai";
 import { TILAAnalysisResult, InstrumentData, CallScript } from "../types";
 
-// NOTE: In a real production app, API keys should be handled via backend proxy or secure env vars.
-// For this demo, we assume process.env.API_KEY is injected by the environment.
-const apiKey = process.env.API_KEY || '';
+// For this demo, we read the API key from Vite's environment variables.
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || '';
+
+if (!apiKey || apiKey === "YOUR_API_KEY_HERE") {
+  throw new Error("API key is missing or is a placeholder. Please add your VITE_GEMINI_API_KEY to the .env file in the project root.");
+}
 
 const ai = new GoogleGenAI({ apiKey });
 

@@ -22,6 +22,8 @@ const IdentityProfileComponent: React.FC<IdentityProfileProps> = ({ notify }) =>
   const [profile, setProfile] = useState<IdentityProfile>({
     legalName: '',
     livingName: '',
+    autograph: '',
+    status: 'US Citizen',
     dateOfBirth: '',
     mailingAddress: '',
     email: '',
@@ -36,7 +38,7 @@ const IdentityProfileComponent: React.FC<IdentityProfileProps> = ({ notify }) =>
     }
   }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setProfile({...profile, [e.target.name]: e.target.value});
   };
 
@@ -62,7 +64,7 @@ const IdentityProfileComponent: React.FC<IdentityProfileProps> = ({ notify }) =>
           
           <div className="space-y-4">
             <h3 className="text-sm font-semibold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
-              <User className="w-4 h-4 text-sky-400" /> Personal Details
+              <User className="w-4 h-4 text-sky-400" /> Personal Details & Status
             </h3>
             
             <div>
@@ -88,16 +90,43 @@ const IdentityProfileComponent: React.FC<IdentityProfileProps> = ({ notify }) =>
               />
             </div>
             <div>
-              <label className="block text-xs font-mono text-slate-500 uppercase mb-1">Date of Birth</label>
-              <div className="relative">
-                <Calendar className="absolute left-2 top-2.5 w-4 h-4 text-slate-500" />
-                <input 
-                  type="date"
-                  name="dateOfBirth"
-                  value={profile.dateOfBirth}
+              <label className="block text-xs font-mono text-slate-500 uppercase mb-1">Autograph</label>
+              <input 
+                type="text"
+                name="autograph"
+                value={profile.autograph}
+                onChange={handleChange}
+                placeholder="by: John-Henry: of the family Doe"
+                className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-slate-200 focus:border-sky-500 focus:outline-none"
+              />
+            </div>
+             <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-mono text-slate-500 uppercase mb-1">Claimed Status</label>
+                <select
+                  name="status"
+                  value={profile.status}
                   onChange={handleChange}
-                  className="w-full bg-slate-950 border border-slate-700 rounded p-2 pl-8 text-slate-200 focus:border-sky-500 focus:outline-none"
-                />
+                  className="w-full bg-slate-950 border border-slate-700 rounded p-2 text-slate-200 focus:border-sky-500 focus:outline-none"
+                >
+                  <option>US Citizen</option>
+                  <option>American National</option>
+                  <option>Sovereign</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-mono text-slate-500 uppercase mb-1">Date of Birth</label>
+                <div className="relative">
+                  <Calendar className="absolute left-2 top-2.5 w-4 h-4 text-slate-500" />
+                  <input 
+                    type="date"
+                    name="dateOfBirth"
+                    value={profile.dateOfBirth}
+                    onChange={handleChange}
+                    className="w-full bg-slate-950 border border-slate-700 rounded p-2 pl-8 text-slate-200 focus:border-sky-500 focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -191,12 +220,20 @@ const IdentityProfileComponent: React.FC<IdentityProfileProps> = ({ notify }) =>
             <h3 className="text-lg font-medium text-white mb-4">Stored Data Preview</h3>
             <div className="space-y-3 text-sm">
                <div className="flex justify-between border-b border-slate-800 pb-2">
+                  <span className="text-slate-500">Claimed Status</span>
+                  <span className="font-mono text-sky-400">{profile.status || 'Not Set'}</span>
+               </div>
+               <div className="flex justify-between border-b border-slate-800 pb-2">
                   <span className="text-slate-500">Legal Entity</span>
                   <span className="font-mono text-slate-200">{profile.legalName || 'Not Set'}</span>
                </div>
                <div className="flex justify-between border-b border-slate-800 pb-2">
                   <span className="text-slate-500">Natural Person</span>
                   <span className="font-mono text-slate-200">{profile.livingName || 'Not Set'}</span>
+               </div>
+                <div className="flex justify-between border-b border-slate-800 pb-2">
+                  <span className="text-slate-500">Autograph</span>
+                  <span className="font-mono text-slate-200 truncate max-w-[200px]">{profile.autograph || 'Not Set'}</span>
                </div>
                <div className="flex justify-between border-b border-slate-800 pb-2">
                   <span className="text-slate-500">Jurisdiction (Addr)</span>
